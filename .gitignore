@@ -1,0 +1,31 @@
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/
+
+# Build artifacts and logs
+*.log
+*.tmp
+
+# Custom Infrastructure Script tracking
+.last_push_hash
+
+# Credentials and Secrets (Precautionary)
+*.kubeconfig
+kubeconfig
+secrets.yaml
+creds.json
+*.pem
+*.key
+
+# Docker volumes (if mapped locally)
+zot_data/
+trivy_db/
