@@ -1,0 +1,34 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+  image: kindest/node:v1.32.2
+  kubeadmConfigPatches:
+  - |
+    kind: InitConfiguration
+    nodeRegistration:
+      kubeletExtraArgs:
+        node-labels: "ingress-ready=true"
+
+- role: worker
+  image: kindest/node:v1.32.2
+- role: worker
+  image: kindest/node:v1.32.2
+containerdConfigPatches:
+- |-
+  # Force all images to go through external Zot container
+  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."docker.io"]
+    endpoint = ["http://zot:5000/v2/mirror/dockerhub"]
+  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."ghcr.io"]
+    endpoint = ["http://zot:5000/v2/mirror/ghcr"]
+  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."quay.io"]
+    endpoint = ["http://zot:5000/v2/mirror/quay"]
+  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."registry.k8s.io"]
+    endpoint = ["http://zot:5000/v2/mirror/k8s"]
+  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."gcr.io"]
+    endpoint = ["http://zot:5000/v2/mirror/gcr"]
+  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."*"]
+    endpoint = ["http://zot:5000/v2/mirror"]
+  [plugins."io.containerd.grpc.v1.cri".registry.configs."zot:5000".tls]
+    insecure_skip_verify = true
+

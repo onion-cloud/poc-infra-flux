@@ -1,0 +1,39 @@
+services:
+
+  init-permissions:
+    image: busybox:latest
+    container_name: zot-init
+    user: root
+    command: >
+      sh -c "mkdir -p /var/lib/zot/data/_root && 
+             chown -R 1000:1000 /var/lib/zot/data /var/lib/zot/trivy-db"
+    volumes:
+      - zot_data:/var/lib/zot/data
+      - trivy_db:/var/lib/zot/trivy-db
+
+  zot:
+    image: ghcr.io/project-zot/zot-linux-amd64:v2.1.14
+
+    container_name: zot
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./zot-config.json:/etc/zot/config.json
+      - zot_data:/var/lib/zot/data
+      - trivy_db:/var/lib/zot/trivy-db
+    user: "1000:1000"
+    environment:
+      - HOME=/var/lib/zot
+    depends_on:
+      init-permissions:
+        condition: service_completed_successfully
+    networks:
+      - kind-zot-net
+
+volumes:
+  zot_data:
+  trivy_db:
+
+
+networks:
+  kind-zot-net: {}
