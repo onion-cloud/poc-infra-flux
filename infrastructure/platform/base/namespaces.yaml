@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: admin-ns
+  labels:
+    type: admin
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring-ns
+  labels:
+    type: monitoring
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: client-ns
+  labels:
+    type: client
