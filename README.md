@@ -92,3 +92,38 @@ Detailed documentation is available in the `docs/` directory:
 
 - **NetworkPolicies**: Default-deny policies are applied to ensure secure namespace isolation.
 - **Registry Mirroring**: All image pulls in the cluster are forced through Zot (`http://zot:5000/image/virtual`), ensuring efficient caching and control.
+
+## 📊 Monitoring & Observability
+
+The platform includes a comprehensive monitoring stack in the `monitoring` namespace:
+
+### Components
+
+- **Victoria Metrics**: Time-series database for metrics storage (14-day retention)
+- **Victoria Logs**: Log aggregation and storage
+- **OpenTelemetry Collector**: Unified telemetry collection (metrics and logs)
+
+### Configuration Notes
+
+#### OTEL Collector
+- Deployed as a DaemonSet to collect from all nodes
+- **Metrics**: Scraped via Prometheus receiver and exported to Victoria Metrics
+- **Logs**: Collected from `/var/log/pods` using filelog receiver with CRI log parsing
+- Exports to Victoria Logs via Elasticsearch-compatible API
+
+#### Victoria Metrics
+- Runs on dedicated monitoring node with taint `dedicated=monitoring:NoSchedule`
+- Uses `nodeSelector` (not node affinity) to ensure compatibility with `WaitForFirstConsumer` storage class
+- Persistent storage via PVC with `standard` storage class
+
+### Admission Plugins
+
+The cluster is configured with comprehensive admission control:
+- **Security**: `NodeRestriction`, `PodSecurity`, `PodNodeSelector`
+- **Resource Management**: `ResourceQuota`, `LimitRanger`, `DefaultStorageClass`
+- **Validation**: `MutatingAdmissionWebhook`, `ValidatingAdmissionWebhook`
+- **Storage**: `PersistentVolumeClaimResize`, `StorageObjectInUseProtection`
+- **Certificates**: `CertificateApproval`, `CertificateSigning`, `CertificateSubjectRestriction`
+- **Lifecycle**: `NamespaceLifecycle`, `ServiceAccount`, `DefaultTolerationSeconds`
+- **Networking**: `DefaultIngressClass`
+- **Advanced**: `Priority`, `RuntimeClass`, `ClusterTrustBundleAttest`

@@ -1,19 +1,54 @@
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
+
+networking:
+  disableDefaultCNI: true
+
 nodes:
 - role: control-plane
-  image: kindest/node:v1.32.2
+  image: localhost:5000/mirror/kindest/node:v1.32.2
+  extraMounts:
+  - hostPath: bootstrap/kind/admission-config.yaml
+    containerPath: /etc/kubernetes/admission-config.yaml
+    readOnly: true
   kubeadmConfigPatches:
   - |
+    apiVersion: kubeadm.k8s.io/v1beta4
+    kind: ClusterConfiguration
+    apiServer:
+      extraArgs:
+        enable-admission-plugins: NodeRestriction,PodSecurity,NamespaceLifecycle,LimitRanger,ServiceAccount,DefaultStorageClass,DefaultTolerationSeconds,MutatingAdmissionWebhook,ValidatingAdmissionWebhook,ResourceQuota,Priority,PodNodeSelector,PersistentVolumeClaimResize,RuntimeClass,CertificateApproval,CertificateSigning,ClusterTrustBundleAttest,CertificateSubjectRestriction,DefaultIngressClass,StorageObjectInUseProtection
+        admission-control-config-file: /etc/kubernetes/admission-config.yaml
+    etcd:
+      local:
+        imageRepository: zot:5000/k8s
+    imageRepository: zot:5000/k8s
+  - |
+    apiVersion: kubeadm.k8s.io/v1beta4
     kind: InitConfiguration
     nodeRegistration:
       kubeletExtraArgs:
-        node-labels: "ingress-ready=true"
+        imageRepository: zot:5000/k8s
 
 - role: worker
-  image: kindest/node:v1.32.2
+  image: localhost:5000/mirror/kindest/node:v1.32.2
 - role: worker
-  image: kindest/node:v1.32.2
+  image: localhost:5000/mirror/kindest/node:v1.32.2
+- role: worker
+  image: localhost:5000/mirror/kindest/node:v1.32.2
+  labels:
+    role: monitoring
+    tier: infra
+  kubeadmConfigPatches:
+  - |
+    apiVersion: kubeadm.k8s.io/v1beta4
+    kind: JoinConfiguration
+    nodeRegistration:
+      taints:
+      - key: "dedicated"
+        value: "monitoring"
+        effect: "NoSchedule"
+
 containerdConfigPatches:
 - |-
   # Force all images to go through external Zot container

@@ -1,0 +1,96 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: open-telemetry
+  namespace: flux-system
+spec:
+  interval: 1h
+  type: oci
+  url: oci://zot:5000/mirror/charts/opentelemetry
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: otel-collector
+  namespace: monitoring
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: opentelemetry-collector
+      version: "0.80.0" # Verify latest
+      sourceRef:
+        kind: HelmRepository
+        name: open-telemetry
+        namespace: flux-system
+  values:
+    mode: daemonset
+    tolerations:
+      # Collect from Monitoring node
+      - key: "dedicated"
+        operator: "Equal"
+        value: "monitoring"
+        effect: "NoSchedule"
+      # Collect from Control Plane (if desired)
+      - key: "node-role.kubernetes.io/control-plane"
+        operator: "Exists"
+        effect: "NoSchedule"
+      # Collect from all nodes
+      - operator: "Exists"
+
+    config:
+      receivers:
+        # Metrics from host/kubelet
+        prometheus:
+          config:
+            scrape_configs:
+              - job_name: 'otel-collector'
+                scrape_interval: 10s
+                static_configs:
+                  - targets: ['0.0.0.0:8888']
+        
+        # Logs from /var/log/pods (via k8s_events or filelog)
+        filelog:
+          include:
+           - /var/log/pods/*/*/*.log
+          include_file_name: false
+          include_file_path: true
+          operators:
+            # Parse CRI-formatted logs (standard for containerd/CRI-O)
+            - type: json_parser
+              id: parser-crio
+              parse_from: body
+              timestamp:
+                parse_from: attributes.time
+                layout: '%Y-%m-%dT%H:%M:%S.%LZ'
+        
+        otlp:
+          protocols:
+            grpc:
+              endpoint: 0.0.0.0:4317
+            http:
+              endpoint: 0.0.0.0:4318
+
+      exporters:
+        # Metrics to VictoriaMetrics
+        prometheusremotewrite:
+          endpoint: "http://victoria-metrics-victoria-metrics-single-server.monitoring.svc.cluster.local:8428/api/v1/write"
+          tls:
+            insecure: true
+        
+        # Logs to VictoriaLogs (Using Elastic exporter or dedicated VL exporter if available)
+        # VL supports Elastic Bulk API at /insert/elasticsearch/_bulk
+        elasticsearch/vl:
+          endpoints: ["http://victoria-logs-victoria-logs-single-server.monitoring.svc.cluster.local:9428/insert/elasticsearch/"]
+          logs_index: "k8s-logs"
+          tls:
+            insecure: true
+
+      service:
+        pipelines:
+          metrics:
+            receivers: [otlp, prometheus]
+            exporters: [prometheusremotewrite]
+          logs:
+            receivers: [otlp, filelog]
+            exporters: [elasticsearch/vl]

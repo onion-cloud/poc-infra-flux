@@ -1,0 +1,19 @@
+apiVersion: apiserver.config.k8s.io/v1
+kind: AdmissionConfiguration
+plugins:
+- name: PodSecurity
+  configuration:
+    apiVersion: pod-security.admission.config.k8s.io/v1beta1
+    kind: PodSecurityConfiguration
+    defaults:
+      enforce: "baseline"
+      enforce-version: "latest"
+      audit: "restricted"
+      audit-version: "latest"
+      warn: "restricted"
+      warn-version: "latest"
+    exemptions:
+      # Allow system components to bypass restrictions
+      usernames: []
+      runtimeClasses: []
+      namespaces: ["kube-system", "monitoring", "flux-system", "cert-manager", "zot", "local-path-storage"]

@@ -7,12 +7,15 @@ KIND_CONFIG = bootstrap/kind/kind-config.yaml
 REGISTRY_INTERNAL = zot:5000
 REGISTRY_EXTERNAL = localhost:5000
 
-bootstrap: zot cluster flux platform-infra
+bootstrap: zot cluster cilium flux platform-infra
 
 cluster:
 	@echo "🚀 Orchestrating Kind cluster: $(CLUSTER_NAME)..."
 	@./bootstrap/kind/create-cluster.sh
 
+cilium:
+	@echo "🕸️ Installing Cilium CNI..."
+	@./bootstrap/cilium/install-cilium.sh
 
 zot:
 	@echo "📦 Installing Zot Registry..."

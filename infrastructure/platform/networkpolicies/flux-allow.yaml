@@ -1,0 +1,27 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: flux-allow-zot-apiserver
+  namespace: flux-system
+spec:
+  endpointSelector:
+    matchLabels:
+      "app.kubernetes.io/part-of": flux
+  egress:
+    # Allow access to API Server (K8s Service)
+    - toServices:
+        - k8sService:
+            serviceName: kubernetes
+            namespace: default
+    # Allow access to Zot (External Entity/CIDR or DNS)
+    # Since Zot is external to the cluster but on valid network, we might need a CIDR rule or FQDN.
+    # For now, allowing all egress for Flux to setup is safer for bootstrap, or targeting the specific Zot IP/DNS if known.
+    # Given Zot is 'http://zot:5000', we need DNS + Port access.
+    - toFQDNs:
+        - matchName: "zot"
+      toPorts:
+        - ports:
+            - port: "5000"
+              protocol: TCP
+    - toEntities:
+        - kube-apiserver

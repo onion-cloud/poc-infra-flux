@@ -62,6 +62,7 @@
                 },
                 {
                     "urls": [
+                        "https://registry.k8s.io",
                         "https://k8s.gcr.io"
                     ],
                     "content": [
@@ -102,6 +103,23 @@
                         {
                             "prefix": "**",
                             "destination": "/mirror/gcr"
+                        },
+                        {
+                            "prefix": "**",
+                            "destination": "/mirror"
+                        }
+                    ],
+                    "onDemand": true,
+                    "tlsVerify": true
+                },
+                {
+                    "urls": [
+                        "https://quay.io/library"
+                    ],
+                    "content": [
+                        {
+                            "prefix": "**",
+                            "destination": "/mirror/quay"
                         },
                         {
                             "prefix": "**",

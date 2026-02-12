@@ -8,7 +8,7 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: monitoring-ns
+  name: monitoring
   labels:
     type: monitoring
 ---
@@ -18,3 +18,17 @@ metadata:
   name: client-ns
   labels:
     type: client
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: flux-system
+  labels:
+    type: admin
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cert-manager
+  labels:
+    type: admin

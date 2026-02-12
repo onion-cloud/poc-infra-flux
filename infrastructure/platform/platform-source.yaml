@@ -1,0 +1,13 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: platform-source
+  namespace: flux-system
+spec:
+  insecure: true
+  interval: 1m0s
+  provider: generic
+  ref:
+    tag: 0662d176d259e01b30941fa88cdaaca326f05675
+  url: oci://zot:5000/cd/platform

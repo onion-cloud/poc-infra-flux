@@ -5,13 +5,15 @@ metadata:
   namespace: flux-system
 spec:
   interval: 1h
-  url: https://kubernetes-sigs.github.io/metrics-server/
+  type: oci
+  url: oci://zot:5000/mirror/charts/metrics-server
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: metrics-server
-  namespace: flux-system
+  namespace: kube-system
+
 spec:
   interval: 1h
   chart:
