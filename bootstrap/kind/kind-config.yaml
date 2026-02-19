@@ -6,64 +6,53 @@ networking:
 
 nodes:
 - role: control-plane
-  image: localhost:5000/mirror/kindest/node:v1.32.2
-  extraMounts:
-  - hostPath: bootstrap/kind/admission-config.yaml
-    containerPath: /etc/kubernetes/admission-config.yaml
-    readOnly: true
+  image: localhost:5000/mirror/kindest/node:v1.35.1
+  # extraMounts:
+  # - hostPath: bootstrap/kind/admission-config.yaml
+  #   containerPath: /etc/kubernetes/admission-config.yaml
+  #   readOnly: true
   kubeadmConfigPatches:
   - |
     apiVersion: kubeadm.k8s.io/v1beta4
     kind: ClusterConfiguration
-    apiServer:
-      extraArgs:
-        enable-admission-plugins: NodeRestriction,PodSecurity,NamespaceLifecycle,LimitRanger,ServiceAccount,DefaultStorageClass,DefaultTolerationSeconds,MutatingAdmissionWebhook,ValidatingAdmissionWebhook,ResourceQuota,Priority,PodNodeSelector,PersistentVolumeClaimResize,RuntimeClass,CertificateApproval,CertificateSigning,ClusterTrustBundleAttest,CertificateSubjectRestriction,DefaultIngressClass,StorageObjectInUseProtection
-        admission-control-config-file: /etc/kubernetes/admission-config.yaml
-    etcd:
-      local:
-        imageRepository: zot:5000/k8s
-    imageRepository: zot:5000/k8s
-  - |
-    apiVersion: kubeadm.k8s.io/v1beta4
-    kind: InitConfiguration
-    nodeRegistration:
-      kubeletExtraArgs:
-        imageRepository: zot:5000/k8s
+    clusterName: onion.cloud.local
+  # - |
+  #   apiVersion: kubeadm.k8s.io/v1beta4
+  #   kind: ClusterConfiguration
+  #   apiServer:
+  #     extraArgs:
+  #       - name: enable-admission-plugins
+  #         value: NodeRestriction,PodSecurity,NamespaceLifecycle,LimitRanger,ServiceAccount,DefaultStorageClass,DefaultTolerationSeconds,MutatingAdmissionWebhook,ValidatingAdmissionWebhook,ResourceQuota,Priority,PodNodeSelector,PersistentVolumeClaimResize,RuntimeClass,CertificateApproval,CertificateSigning,ClusterTrustBundleAttest,CertificateSubjectRestriction,DefaultIngressClass,StorageObjectInUseProtection
+  #       - name: admission-control-config-file
+  #         value: /etc/kubernetes/admission-config.yaml
 
 - role: worker
-  image: localhost:5000/mirror/kindest/node:v1.32.2
+  image: localhost:5000/mirror/kindest/node:v1.35.1
 - role: worker
-  image: localhost:5000/mirror/kindest/node:v1.32.2
-- role: worker
-  image: localhost:5000/mirror/kindest/node:v1.32.2
-  labels:
-    role: monitoring
-    tier: infra
-  kubeadmConfigPatches:
-  - |
-    apiVersion: kubeadm.k8s.io/v1beta4
-    kind: JoinConfiguration
-    nodeRegistration:
-      taints:
-      - key: "dedicated"
-        value: "monitoring"
-        effect: "NoSchedule"
+  image: localhost:5000/mirror/kindest/node:v1.35.1
 
 containerdConfigPatches:
 - |-
-  # Force all images to go through external Zot container
-  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."docker.io"]
-    endpoint = ["http://zot:5000/v2/mirror/dockerhub"]
-  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."ghcr.io"]
-    endpoint = ["http://zot:5000/v2/mirror/ghcr"]
-  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."quay.io"]
-    endpoint = ["http://zot:5000/v2/mirror/quay"]
-  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."registry.k8s.io"]
-    endpoint = ["http://zot:5000/v2/mirror/k8s"]
-  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."gcr.io"]
-    endpoint = ["http://zot:5000/v2/mirror/gcr"]
-  [plugins."io.containerd.grpc.v1.cri".registry.mirrors."*"]
-    endpoint = ["http://zot:5000/v2/mirror"]
-  [plugins."io.containerd.grpc.v1.cri".registry.configs."zot:5000".tls]
-    insecure_skip_verify = true
+  version = 3
+
+  [plugins."io.containerd.cri.v1.images".registry]
+    config_path = ""
+    [plugins."io.containerd.cri.v1.images".registry.mirrors]
+      [plugins."io.containerd.cri.v1.images".registry.mirrors."docker.io"]
+        endpoint = ["http://zot:5000/v2/mirror/dockerhub"]
+      [plugins."io.containerd.cri.v1.images".registry.mirrors."ghcr.io"]
+        endpoint = ["http://zot:5000/v2/mirror/ghcr"]
+      [plugins."io.containerd.cri.v1.images".registry.mirrors."quay.io"]
+        endpoint = ["http://zot:5000/v2/mirror/quay"]
+      [plugins."io.containerd.cri.v1.images".registry.mirrors."registry.k8s.io"]
+        endpoint = ["http://zot:5000/v2/mirror/k8s"]
+      [plugins."io.containerd.cri.v1.images".registry.mirrors."gcr.io"]
+        endpoint = ["http://zot:5000/v2/mirror/gcr"]
+      [plugins."io.containerd.cri.v1.images".registry.mirrors."cgr.dev"]
+        endpoint = ["http://zot:5000/v2/mirror/cgr"]
+      [plugins."io.containerd.cri.v1.images".registry.mirrors."*"]
+        endpoint = ["http://zot:5000/v2/mirror"]
+
+    [plugins."io.containerd.cri.v1.images".registry.configs."zot:5000".tls]
+      insecure_skip_verify = true
 

@@ -28,7 +28,7 @@ services:
       init-permissions:
         condition: service_completed_successfully
     networks:
-      - kind-zot-net
+      - external
 
 volumes:
   zot_data:
@@ -36,4 +36,5 @@ volumes:
 
 
 networks:
-  kind-zot-net: {}
+  external:
+    driver: bridge

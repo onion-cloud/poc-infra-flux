@@ -9,20 +9,23 @@ REGISTRY_EXTERNAL = localhost:5000
 
 bootstrap: zot cluster cilium flux platform-infra
 
-cluster:
+network: 
+	@echo "🕸️ Add airgap network"
+	@./bootstrap/network/create.sh
+
+cluster: zot
 	@echo "🚀 Orchestrating Kind cluster: $(CLUSTER_NAME)..."
 	@./bootstrap/kind/create-cluster.sh
 
-cilium:
+cilium: cluster
 	@echo "🕸️ Installing Cilium CNI..."
 	@./bootstrap/cilium/install-cilium.sh
 
-zot:
+zot: network
 	@echo "📦 Installing Zot Registry..."
 	@./bootstrap/zot/install-zot.sh
 
-
-flux:
+flux: cluster
 	@echo "🔧 Bootstrapping FluxCD..."
 	@./bootstrap/flux/bootstrap-flux.sh
 
@@ -83,6 +86,7 @@ clean:
 	@kind delete cluster --name $(CLUSTER_NAME)
 	@echo "🛑 Stopping Zot container..."
 	@docker compose -f bootstrap/zot/docker-compose.yaml down
+	@./bootstrap/network/remove.sh
 	@find . -name ".last_push_hash" -delete
 	@echo "✨ Environment cleaned."
 

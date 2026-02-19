@@ -2,22 +2,25 @@
     "distSpecVersion": "1.1.0",
     "storage": {
         "rootDirectory": "/var/lib/zot/data/_root",
-        "dedupe": true,
-        "gc": true,
+        "dedupe": false,
+        "gc": false,
         "subPaths": {
             "/cd": {
                 "rootDirectory": "/var/lib/zot/data/cd",
-                "dedupe": true
+                "dedupe": false
             },
             "/mirror": {
                 "rootDirectory": "/var/lib/zot/data/mirror",
-                "dedupe": true
+                "dedupe": false
             }
         }
     },
     "http": {
         "address": "0.0.0.0",
-        "port": "5000"
+        "port": "5000",
+        "compat": [
+            "docker2s2"
+        ]
     },
     "log": {
         "level": "info"
@@ -37,7 +40,7 @@
             }
         },
         "scrub": {
-            "enable": true,
+            "enable": false,
             "interval": "24h"
         },
         "sync": {
@@ -45,16 +48,12 @@
             "registries": [
                 {
                     "urls": [
-                        "https://docker.io/library"
+                        "https://registry-1.docker.io"
                     ],
                     "content": [
                         {
                             "prefix": "**",
                             "destination": "/mirror/dockerhub"
-                        },
-                        {
-                            "prefix": "**",
-                            "destination": "/mirror"
                         }
                     ],
                     "onDemand": true,
@@ -62,17 +61,12 @@
                 },
                 {
                     "urls": [
-                        "https://registry.k8s.io",
-                        "https://k8s.gcr.io"
+                        "https://registry.k8s.io"
                     ],
                     "content": [
                         {
                             "prefix": "**",
                             "destination": "/mirror/k8s"
-                        },
-                        {
-                            "prefix": "**",
-                            "destination": "/mirror"
                         }
                     ],
                     "onDemand": true,
@@ -86,10 +80,6 @@
                         {
                             "prefix": "**",
                             "destination": "/mirror/ghcr"
-                        },
-                        {
-                            "prefix": "**",
-                            "destination": "/mirror"
                         }
                     ],
                     "onDemand": true,
@@ -103,10 +93,6 @@
                         {
                             "prefix": "**",
                             "destination": "/mirror/gcr"
-                        },
-                        {
-                            "prefix": "**",
-                            "destination": "/mirror"
                         }
                     ],
                     "onDemand": true,
@@ -120,10 +106,32 @@
                         {
                             "prefix": "**",
                             "destination": "/mirror/quay"
-                        },
+                        }
+                    ],
+                    "onDemand": true,
+                    "tlsVerify": true
+                },
+                {
+                    "urls": [
+                        "https://quay.io/library"
+                    ],
+                    "content": [
                         {
                             "prefix": "**",
-                            "destination": "/mirror"
+                            "destination": "/mirror/quay"
+                        }
+                    ],
+                    "onDemand": true,
+                    "tlsVerify": true
+                },
+                {
+                    "urls": [
+                        "https://cgr.dev"
+                    ],
+                    "content": [
+                        {
+                            "prefix": "**",
+                            "destination": "/mirror/cgr"
                         }
                     ],
                     "onDemand": true,
