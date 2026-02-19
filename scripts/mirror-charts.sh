@@ -12,6 +12,10 @@ CHARTS=(
     "victoria-metrics|https://victoriametrics.github.io/helm-charts/|victoria-metrics-single|0.10.0|mirror/charts/victoria-metrics"
     "victoria-metrics|https://victoriametrics.github.io/helm-charts/|victoria-logs-single|0.6.0|mirror/charts/victoria-metrics" 
     "open-telemetry|https://open-telemetry.github.io/opentelemetry-helm-charts|opentelemetry-collector|0.80.0|mirror/charts/opentelemetry"
+    "spiffe|https://spiffe.github.io/helm-charts-hardened|spire-crds|0.5.0|mirror/charts/spiffe"
+    "spiffe|https://spiffe.github.io/helm-charts-hardened|spire|0.28.1|mirror/charts/spiffe"
+    "cilium|https://helm.cilium.io/|cilium|1.19.0|mirror/charts/cilium"
+    "jetstack|https://charts.jetstack.io|cert-manager-csi-driver-spiffe|v0.11.0|mirror/charts/jetstack"
 )
 
 # Note: victoria-logs is in the same repo as victoria-metrics, so we reuse the repo name/url but target same/different path? 
@@ -56,7 +60,7 @@ for CHART_DEF in "${CHARTS[@]}"; do
     echo "📦 Processing ${CHART_NAME}:${VERSION} from ${REPO_NAME}..."
 
     # Add Repo
-    helm repo add "${REPO_NAME}" "${REPO_URL}" >/dev/null
+    helm repo add "${REPO_NAME}" "${REPO_URL}" >/dev/null || true
     helm repo update "${REPO_NAME}" >/dev/null
 
     # Pull Chart

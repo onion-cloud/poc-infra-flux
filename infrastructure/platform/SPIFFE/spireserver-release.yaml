@@ -1,0 +1,45 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: spire
+  namespace: spire-system
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: spire
+      version: "0.28.1"
+      sourceRef:
+        kind: HelmRepository
+        name: spiffe
+        namespace: flux-system
+  values:
+    global:
+      openshift: false
+      spire:
+        recommendations:
+          enabled: true
+        namespaces:
+          create: true
+        ingressControllerType: ""
+        clusterName: test.onion.cloud.local
+        trustDomain: onion.cloud.local
+        caSubject:
+          organization: OnionCloud
+          commonName: test.onion.cloud
+          country: France
+    # spire-server:
+    #   controllerManager:
+    #     enabled: true
+    #   dataStorage:
+    #     enabled: true
+    #     size: 1Gi
+    #     storageClass: standard
+    # spire-agent:
+    #   socketPath: /run/spire/sockets/agent.sock
+    #   hostPath:
+    #     socketPath: /run/spire/sockets
+    # spiffe-csi-driver:
+    #   enabled: true
+    #   pluginName: csi.spiffe.io
+    #   kubeletPath: /var/lib/kubelet

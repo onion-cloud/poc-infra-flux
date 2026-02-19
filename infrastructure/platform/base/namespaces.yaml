@@ -32,3 +32,17 @@ metadata:
   name: cert-manager
   labels:
     type: admin
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: spire-system
+  labels:
+    type: admin
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: spire-server
+  labels:
+    type: admin
