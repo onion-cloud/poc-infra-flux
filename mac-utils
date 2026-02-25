@@ -1,0 +1,5 @@
+# command timout for zot
+brew install coreutils
+PATH="/opt/homebrew/opt/coreutils/libexec/gnubin:$PATH"
+brew install kind
+brew install helm
