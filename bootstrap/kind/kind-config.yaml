@@ -6,7 +6,7 @@ networking:
 
 nodes:
 - role: control-plane
-  image: localhost:5000/mirror/kindest/node:v1.35.1
+  image: localhost:5001/mirror/dockerhub/kindest/node:v1.35.1
   # extraMounts:
   # - hostPath: bootstrap/kind/admission-config.yaml
   #   containerPath: /etc/kubernetes/admission-config.yaml
@@ -27,9 +27,9 @@ nodes:
   #         value: /etc/kubernetes/admission-config.yaml
 
 - role: worker
-  image: localhost:5000/mirror/kindest/node:v1.35.1
+  image: localhost:5001/mirror/dockerhub/kindest/node:v1.35.1
 - role: worker
-  image: localhost:5000/mirror/kindest/node:v1.35.1
+  image: localhost:5001/mirror/dockerhub/kindest/node:v1.35.1
 
 containerdConfigPatches:
 - |-
@@ -39,20 +39,20 @@ containerdConfigPatches:
     config_path = ""
     [plugins."io.containerd.cri.v1.images".registry.mirrors]
       [plugins."io.containerd.cri.v1.images".registry.mirrors."docker.io"]
-        endpoint = ["http://zot:5000/v2/mirror/dockerhub"]
+        endpoint = ["http://zot:5001/v2/mirror/dockerhub"]
       [plugins."io.containerd.cri.v1.images".registry.mirrors."ghcr.io"]
-        endpoint = ["http://zot:5000/v2/mirror/ghcr"]
+        endpoint = ["http://zot:5001/v2/mirror/ghcr"]
       [plugins."io.containerd.cri.v1.images".registry.mirrors."quay.io"]
-        endpoint = ["http://zot:5000/v2/mirror/quay"]
+        endpoint = ["http://zot:5001/v2/mirror/quay"]
       [plugins."io.containerd.cri.v1.images".registry.mirrors."registry.k8s.io"]
-        endpoint = ["http://zot:5000/v2/mirror/k8s"]
+        endpoint = ["http://zot:5001/v2/mirror/k8s"]
       [plugins."io.containerd.cri.v1.images".registry.mirrors."gcr.io"]
-        endpoint = ["http://zot:5000/v2/mirror/gcr"]
+        endpoint = ["http://zot:5001/v2/mirror/gcr"]
       [plugins."io.containerd.cri.v1.images".registry.mirrors."cgr.dev"]
-        endpoint = ["http://zot:5000/v2/mirror/cgr"]
+        endpoint = ["http://zot:5001/v2/mirror/cgr"]
       [plugins."io.containerd.cri.v1.images".registry.mirrors."*"]
-        endpoint = ["http://zot:5000/v2/mirror"]
+        endpoint = ["http://zot:5001/v2/mirror"]
 
-    [plugins."io.containerd.cri.v1.images".registry.configs."zot:5000".tls]
+    [plugins."io.containerd.cri.v1.images".registry.configs."zot:5001".tls]
       insecure_skip_verify = true
 

@@ -19,7 +19,7 @@ docker network connect zot-kind zot
 
 echo "⏳ Waiting for Zot to be healthy..."
 # Simple check for port 30500 (mapped to 5000 in compose)
-timeout 30 bash -c 'until echo > /dev/tcp/localhost/5000; do sleep 1; done'
+timeout 30 bash -c 'until echo > /dev/tcp/localhost/5001; do sleep 1; done'
 
 echo "✅ Zot installed."
 echo "   - Internal (Kind): http://zot:5000"
