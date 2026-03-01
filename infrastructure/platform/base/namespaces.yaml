@@ -1,23 +1,9 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: admin-ns
+  name: onion-system
   labels:
     type: admin
----
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: monitoring
-  labels:
-    type: monitoring
----
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: client-ns
-  labels:
-    type: client
 ---
 apiVersion: v1
 kind: Namespace
@@ -44,5 +30,12 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: spire-server
+  labels:
+    type: admin
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cilium-system
   labels:
     type: admin

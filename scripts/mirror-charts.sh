@@ -16,6 +16,7 @@ CHARTS=(
     "spiffe|https://spiffe.github.io/helm-charts-hardened|spire|0.28.1|mirror/charts/spiffe"
     "cilium|https://helm.cilium.io/|cilium|1.19.0|mirror/charts/cilium"
     "jetstack|https://charts.jetstack.io|cert-manager-csi-driver-spiffe|v0.11.0|mirror/charts/jetstack"
+    "podinfo|https://stefanprodan.github.io/podinfo|podinfo|6.5.4|mirror/charts/podinfo"
 )
 
 # Note: victoria-logs is in the same repo as victoria-metrics, so we reuse the repo name/url but target same/different path? 

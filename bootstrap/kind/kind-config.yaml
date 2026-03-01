@@ -6,30 +6,18 @@ networking:
 
 nodes:
 - role: control-plane
-  image: localhost:5000/mirror/kindest/node:v1.35.1
-  # extraMounts:
-  # - hostPath: bootstrap/kind/admission-config.yaml
-  #   containerPath: /etc/kubernetes/admission-config.yaml
-  #   readOnly: true
+  image: localhost:5000/mirror/dockerhub/kindest/node:v1.35.1
   kubeadmConfigPatches:
   - |
     apiVersion: kubeadm.k8s.io/v1beta4
     kind: ClusterConfiguration
     clusterName: onion.cloud.local
-  # - |
-  #   apiVersion: kubeadm.k8s.io/v1beta4
-  #   kind: ClusterConfiguration
-  #   apiServer:
-  #     extraArgs:
-  #       - name: enable-admission-plugins
-  #         value: NodeRestriction,PodSecurity,NamespaceLifecycle,LimitRanger,ServiceAccount,DefaultStorageClass,DefaultTolerationSeconds,MutatingAdmissionWebhook,ValidatingAdmissionWebhook,ResourceQuota,Priority,PodNodeSelector,PersistentVolumeClaimResize,RuntimeClass,CertificateApproval,CertificateSigning,ClusterTrustBundleAttest,CertificateSubjectRestriction,DefaultIngressClass,StorageObjectInUseProtection
-  #       - name: admission-control-config-file
-  #         value: /etc/kubernetes/admission-config.yaml
-
+- role: control-plane
+  image: localhost:5000/mirror/dockerhub/kindest/node:v1.35.1
+- role: control-plane
+  image: localhost:5000/mirror/dockerhub/kindest/node:v1.35.1
 - role: worker
-  image: localhost:5000/mirror/kindest/node:v1.35.1
-- role: worker
-  image: localhost:5000/mirror/kindest/node:v1.35.1
+  image: localhost:5000/mirror/dockerhub/kindest/node:v1.35.1
 
 containerdConfigPatches:
 - |-

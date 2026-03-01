@@ -14,7 +14,7 @@ if kubectl get ns flux-system &> /dev/null; then
     echo "✅ Flux is already installed in the cluster. Skipping installation."
 else
     echo "🆕 Installing Flux components..."
-    flux install 
+    flux install --toleration-keys=node-role.kubernetes.io/control-plane
 fi
 
 

@@ -26,7 +26,7 @@ HASH_FILE="$DIR/.last_push_hash"
 
 if [ -f "$HASH_FILE" ] && [ "$(cat "$HASH_FILE")" == "$CURRENT_HASH" ]; then
     echo "✅ No changes detected in $DIR. Skipping push."
-    exit 0
+    # exit 0
 fi
 
 echo "📦 Packaging and pushing $DIR to $REGISTRY/$REPO:$TAG..."

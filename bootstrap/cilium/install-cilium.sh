@@ -15,7 +15,8 @@ helm repo update
 
 helm upgrade --install cilium cilium/cilium \
    --version 1.19.0 \
-   --namespace kube-system \
+   --namespace cilium-system \
+   --create-namespace \
    --set ipam.mode=kubernetes \
    --set kubeProxyReplacement=true \
    --set devices=eth0 \
@@ -29,7 +30,7 @@ helm upgrade --install cilium cilium/cilium \
    --set envoy.image.useDigest=false
 
 echo "⏳ Waiting for Cilium to be ready..."
-kubectl -n kube-system rollout status ds/cilium --timeout=300s
-kubectl -n kube-system rollout status deploy/cilium-operator --timeout=300s
+kubectl -n cilium-system rollout status ds/cilium --timeout=300s
+kubectl -n cilium-system rollout status deploy/cilium-operator --timeout=300s
 
 echo "✅ Cilium installed and ready!"

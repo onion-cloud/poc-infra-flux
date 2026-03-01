@@ -15,31 +15,68 @@ spec:
         namespace: flux-system
   values:
     global:
-      openshift: false
       spire:
-        recommendations:
-          enabled: true
-        namespaces:
-          create: true
-        ingressControllerType: ""
-        clusterName: test.onion.cloud.local
         trustDomain: onion.cloud.local
-        caSubject:
-          organization: OnionCloud
-          commonName: test.onion.cloud
-          country: France
-    # spire-server:
-    #   controllerManager:
-    #     enabled: true
-    #   dataStorage:
-    #     enabled: true
-    #     size: 1Gi
-    #     storageClass: standard
-    # spire-agent:
-    #   socketPath: /run/spire/sockets/agent.sock
-    #   hostPath:
-    #     socketPath: /run/spire/sockets
-    # spiffe-csi-driver:
-    #   enabled: true
-    #   pluginName: csi.spiffe.io
-    #   kubeletPath: /var/lib/kubelet
+        clusterName: onion.cloud.local
+
+    spire-server:
+      enabled: true
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: ""
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+      caSubject:
+        country: "FR"
+        organization: "Onion Cloud"
+        caName: "onion.cloud.local"
+      nodeAttestor:
+        k8s_psat:
+          enabled: true
+
+    spire-agent:
+      enabled: true
+      socketPath: /run/spire/sockets/agent.sock
+      sockets:
+        admin:
+          enabled: true
+          mountOnHost: true
+        hostBasePath: /run/spire/admin
+      authorizedDelegates:
+        - "spiffe://onion.cloud.local/ns/cilium-system/sa/cilium"
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          cpu: 200m
+          memory: 256Mi
+
+    spiffe-csi-driver:
+      enabled: true
+      pluginName: "csi.spiffe.io"
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+    
+    spiffe-oidc-discovery-provider:
+      enabled: true
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: ""
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule

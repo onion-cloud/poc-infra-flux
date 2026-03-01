@@ -2,9 +2,14 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: cilium
-  namespace: kube-system
+  namespace: cilium-system
 spec:
   interval: 1h
+  upgrade:
+    force: true
+    remediation:
+      retries: 3
+      strategy: uninstall
   chart:
     spec:
       chart: cilium
@@ -37,12 +42,14 @@ spec:
       image:
         useDigest: false
 
-    # --- CONFIGURATION SPIRE & SERVICE MESH ---
     authentication:
       enabled: true
       mutual:
         spire:
+          enabled: true
           install:
             enabled: false
-          serverAddress: spire-server.spire-server.svc.onion.cloud.local:443
+          serverAddress: spire-server.spire-system.svc:443
           trustDomain: onion.cloud.local
+          agentSocketPath: /run/spire/sockets/agent.sock
+          adminSocketPath: /run/spire/admin/csi.spiffe.io/admin/admin.sock

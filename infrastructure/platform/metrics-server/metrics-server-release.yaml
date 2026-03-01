@@ -3,7 +3,6 @@ kind: HelmRelease
 metadata:
   name: metrics-server
   namespace: kube-system
-
 spec:
   interval: 1h
   chart:
@@ -17,3 +16,9 @@ spec:
   values:
     args:
       - --kubelet-insecure-tls
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: ""
